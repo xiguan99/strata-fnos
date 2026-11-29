@@ -69,11 +69,11 @@ if [ "$hready" = 1 ]; then
   if grep -q 'name="strata-token"' "$hh/index.html"; then ok "页面注入了 x-strata-token"; else bad "页面没有 token meta"; fi
   LANIP=$(hostname -I 2>/dev/null | awk '{print $1}'); [ -n "$LANIP" ] || LANIP=192.168.0.1
   tok=$(grep -o 'name="strata-token" content="[a-f0-9]*"' "$hh/index.html" | sed 's/.*content="//;s/"//')
-  c1=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Host: $LANIP:$HPORT" -H "Origin: http://$LANIP:$HPORT" "http://127.0.0.1:$HPORT/api/native")
-  [ "$c1" = 200 ] && ok "局域网同源 /api/native 200" || bad "局域网同源被拦（$c1）"
-  c2=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Origin: http://evil.example" "http://127.0.0.1:$HPORT/api/native")
+  c1=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Host: $LANIP:$HPORT" -H "Origin: http://$LANIP:$HPORT" "http://127.0.0.1:$HPORT/api/native/ram-reserve")
+  [ "$c1" = 200 ] && ok "局域网同源 /api 200" || bad "局域网同源被拦（$c1）"
+  c2=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Origin: http://evil.example" "http://127.0.0.1:$HPORT/api/native/ram-reserve")
   [ "$c2" = 403 ] && ok "外站 Origin 403" || bad "外站 Origin 未拦（$c2）"
-  c3=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Origin: http://127.0.0.1:2295" "http://127.0.0.1:$HPORT/api/native")
+  c3=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Origin: http://127.0.0.1:2295" "http://127.0.0.1:$HPORT/api/native/ram-reserve")
   [ "$c3" = 403 ] && ok "别的本机端口 Origin 403" || bad "别的本机端口 Origin 未拦（$c3）"
   c4=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -X POST -H "Host: $LANIP:$HPORT" -H "Origin: http://$LANIP:$HPORT" -H 'content-type: application/json' -d '{"gib":8}' "http://127.0.0.1:$HPORT/api/native/ram-reserve")
   [ "$c4" = 403 ] && ok "改数据无 token 403" || bad "改数据无 token 未被拦（$c4）"
