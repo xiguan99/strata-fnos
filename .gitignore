@@ -19,3 +19,6 @@ scratch/
 dist/*.bak-*
 dist/*.pre-*
 fnpack/cmd/*.bak-*
+# Q4 的 shape 引擎（1.7G，单个 libcublasLt 就 749M）：只在构建 qwen4 变体时从 shape-bundle-src 装配进包
+shape-bundle-src/
+fnpack/app/shape-bundle/

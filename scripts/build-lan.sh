@@ -10,10 +10,40 @@ cd "$ROOT"
 
 FP_BIN="$ROOT/scripts/fnpack-1.2.3-linux-amd64"
 VERSION="$(cat "$ROOT/VERSION" | tr -d '[:space:]')"
-echo "═══ 构建 strata(原版+局域网放行) v$VERSION ═══"
+# 两个变体（GitHub Release 单文件上限 2GB，Q4 引擎自己就 1.7G，只能拆包）：
+#   classic（默认）：只带 Strata 经典引擎 0.1.69，跑 Qwen3.x / Inkling / Ling 等经典模型
+#   qwen4          ：额外带 Qwen4 的 q4_lite 引擎（shape-bundle/），随包安装到 components/shapes/
+VARIANT="${STRATA_VARIANT:-classic}"
+case "$VARIANT" in
+  classic|qwen4) ;;
+  *) echo "✗ STRATA_VARIANT 只能是 classic 或 qwen4，实际：$VARIANT"; exit 1 ;;
+esac
+if [ "$VARIANT" = "qwen4" ]; then OUT="$ROOT/dist/strata_qwen4_v${VERSION}_x86.fpk"
+else OUT="$ROOT/dist/strata_v${VERSION}_x86.fpk"; fi
+echo "═══ 构建 strata(${VARIANT}·原版+局域网放行) v$VERSION ═══"
 
 APP="$ROOT/fnpack/app"
 export PYTHONDONTWRITEBYTECODE=1
+
+# ── 0a) 按变体装配 shape-bundle（引擎二进制不入库，只在构建时从 shape-bundle-src 拷进包里） ──
+if [ "$VARIANT" = "qwen4" ]; then
+  src_dirs=$(find "$ROOT/shape-bundle-src" -mindepth 1 -maxdepth 1 -type d 2>/dev/null)
+  src_n=$(printf '%s' "$src_dirs" | grep -c .)
+  if [ "$src_n" != "1" ]; then
+    echo "✗ shape-bundle-src 下应恰好一个引擎目录，实际 $src_n 个（Q4 引擎 1.7G，不入库）"; exit 1
+  fi
+  if ! grep -q '"shape"[[:space:]]*:[[:space:]]*"q4_lite"' "$src_dirs/engine-component.json"; then
+    echo "✗ $src_dirs 不是 q4_lite 的引擎包（engine-component.json 里没有 shape=q4_lite）"; exit 1
+  fi
+  if ! grep -q '^install_shape_engines()' "$ROOT/fnpack/cmd/main"; then
+    echo "✗ cmd/main 没有 install_shape_engines()：随包 Q4 引擎落不到 components/shapes/，模型仍会找不到引擎"; exit 1
+  fi
+  mkdir -p "$APP/shape-bundle"
+  rsync -a --delete "$src_dirs/" "$APP/shape-bundle/$(basename "$src_dirs")/"
+  echo "  ✓ 随包 Q4 引擎：$(basename "$src_dirs")（$(du -sh "$APP/shape-bundle" | cut -f1)）"
+else
+  rm -rf "$APP/shape-bundle"
+fi
 
 # ── 0) 变体校验：原版直通（上游自带来源校验，无自打补丁） ──
 echo "[0/3] 变体校验（原版直通，无 0004）..."
@@ -76,17 +106,17 @@ if grep -rn -e 'sk-[A-Za-z0-9]\{20,\}' -e 'token=[A-Za-z0-9]' "$ROOT/fnpack/cmd"
 fi
 
 # ── 3) fnpack ──
-if [ -f "$ROOT/dist/strata_v${VERSION}_x86.fpk" ] && [ "${STRATA_ALLOW_REBUILD:-0}" != "1" ]; then
-  echo "✗ dist/strata_v${VERSION}_x86.fpk 已存在（覆盖请设 STRATA_ALLOW_REBUILD=1）"; exit 1
+if [ -f "$OUT" ] && [ "${STRATA_ALLOW_REBUILD:-0}" != "1" ]; then
+  echo "✗ $OUT 已存在（覆盖请设 STRATA_ALLOW_REBUILD=1）"; exit 1
 fi
 echo "[3/3] fnpack 打包 ..."
 sed -i "s/^version .*=.*/version               = $VERSION/" "$ROOT/fnpack/manifest"
 cd "$ROOT/fnpack"
 "$FP_BIN" build
-mv -f strata.fpk "$ROOT/dist/strata_v${VERSION}_x86.fpk"
+mv -f strata.fpk "$OUT"
 ls -la "$ROOT/dist/"
 CHK="$(mktemp -d)"
-tar -xzf "$ROOT/dist/strata_v${VERSION}_x86.fpk" -C "$CHK" ICON.PNG ICON_256.PNG || true
+tar -xzf "$OUT" -C "$CHK" ICON.PNG ICON_256.PNG || true
 for ic in ICON.PNG ICON_256.PNG; do
   m=$(stat -c%a "$CHK/$ic" 2>/dev/null || echo missing)
   [ "$m" = "644" ] || { echo "✗ $ic 权限=$m（必须 644）"; rm -rf "$CHK"; exit 1; }

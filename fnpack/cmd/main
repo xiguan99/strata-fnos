@@ -43,6 +43,11 @@ manifest_port() {
 }
 export STRATA_PORT="${STRATA_PORT:-$(manifest_port)}"   # 对外端口（原生绑定，桌面图标端口直达）
 export STRATA_BIND="0.0.0.0"
+# 真实引擎模式（上游 AppImage 启动器会设这两个，套件直启必须自己补）：
+# host 侧 requiresRealEngine() 只看 STRATA_PACKAGED==='1'，不设就退回「design iteration」
+# 模拟推理——界面正常、回答是编的。STRATA_PACKAGED=1 同时让 acquisition 视为「禁止自动下载」。
+export STRATA_PACKAGED=1
+export STRATA_REAL_ENGINE=1
 
 log_msg() { echo "$(date '+%Y-%m-%d %H:%M:%S') [INFO] $1" >> "${LOG_FILE}"; }
 log_err() { echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $1" >> "${LOG_FILE}"; }
@@ -99,9 +104,41 @@ prepare_data_dirs() {
     done
 }
 
+# qwen4 变体：Qwen4 的模型几何（q4_lite）用它自己的引擎，官方规定放在
+# <components>/shapes/<shape>/engine/<version>-<platform>-<backend>[-<variant>]/，与 Strata 引擎并存、互不替换。
+# 官方只从这个位置按签名+逐文件 SHA-256 校验后加载，所以随包引擎必须先落到这里，host 启动后才能选到。
+# 经典变体不带 shape-bundle 目录，本函数直接返回（同一份 cmd/main 服务两个包）。
+install_shape_engines() {
+    sb="${APP_DIR}/shape-bundle"
+    [ -d "${sb}" ] || return 0
+    comp="${DATA_DIR}/.local/share/strata/components"
+    for d in "${sb}"/*/; do
+        [ -f "${d}engine-component.json" ] || continue
+        name=$(basename "${d%/}")
+        shape=$(sed -n 's/.*"shape"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${d}engine-component.json" | head -n 1)
+        if [ -z "${shape}" ]; then log_err "shape-bundle/${name} 没有 shape 字段，跳过"; continue; fi
+        dst="${comp}/shapes/${shape}/engine/${name}"
+        if [ -f "${dst}/engine-component.json" ]; then log_msg "shape 引擎已在：${shape}/${name}"; continue; fi
+        log_msg "随包安装 shape 引擎 ${shape}/${name} ..."
+        mkdir -p "$(dirname "${dst}")"
+        rm -rf "${dst}.tmp"
+        if cp -a "${d%/}" "${dst}.tmp" && mv -f "${dst}.tmp" "${dst}"; then
+            log_msg "shape 引擎安装完成：${dst}"
+        else
+            log_err "shape 引擎安装失败：${name}（磁盘空间或权限不足）"
+            rm -rf "${dst}.tmp"
+            continue
+        fi
+        if [ "${RUN_USER}" != "root" ] && id "${RUN_USER}" >/dev/null 2>&1; then
+            chown -R "${RUN_USER}:$(id -gn "${RUN_USER}" 2>/dev/null)" "${comp}/shapes" 2>/dev/null || log_err "改不了 ${comp}/shapes 的属主"
+        fi
+    done
+}
+
 start_backend() {
     status && return 0
     prepare_data_dirs
+    install_shape_engines
     [ -x "${NODE}" ] || { log_err "找不到 ${NODE}"; return 1; }
     [ -d "${APP_DIR}/host/dist" ] || { log_err "找不到 ${APP_DIR}/host/dist"; return 1; }
     log_msg "启动 strata host (端口=${STRATA_PORT}, 绑定=${STRATA_BIND}, USER=${RUN_USER}, DATA=${DATA_DIR})"

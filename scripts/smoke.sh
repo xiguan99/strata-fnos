@@ -38,8 +38,12 @@ kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true
 rm -f "$log"
 
 echo "── 3) 补丁新增代码的 import 对齐（静态检查）"
-if out=$(python3 "$ROOT/scripts/check-unbound-modules.py" \
-    "$CTL/serve/server.py" "$CTL/setup.py" "$CTL/tools/strata_mcp.py" "$CTL/serve/test_server.py" 2>&1); then
+# control 各版本带的文件不一样（0.1.74.4 的 bundle 里没有 serve/test_server.py），只检查实际存在的
+CHK_FILES=()
+for f in "$CTL/serve/server.py" "$CTL/setup.py" "$CTL/tools/strata_mcp.py" "$CTL/serve/test_server.py"; do
+  [ -f "$f" ] && CHK_FILES+=("$f")
+done
+if out=$(python3 "$ROOT/scripts/check-unbound-modules.py" "${CHK_FILES[@]}" 2>&1); then
   echo "$out" | sed 's/^/    /'
   if echo "$out" | grep -q "used but never bound"; then bad "有模块用了但没 import"; else ok "无未绑定模块引用"; fi
 else
