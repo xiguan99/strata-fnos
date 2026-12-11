@@ -1,0 +1,83 @@
+{
+ "schema_version": 2,
+ "id": "strata-engine",
+ "name": "strata-engine",
+ "version": "0.1.73",
+ "platform": "linux-x86_64",
+ "backend": "cuda",
+ "archs": [
+  "sm_75",
+  "sm_86",
+  "sm_89",
+  "sm_120",
+  "compute_120"
+ ],
+ "min_driver": {
+  "nvidia": "580.65"
+ },
+ "build_id": "5fc48465d8f7+cuda13.0",
+ "entrypoint": "strata",
+ "files": [
+  {
+   "path": "strata",
+   "sha256": "56be46b0bca100d7d08fae9a5618e7081812ed87a2101ea6ef880c093fa04bbc",
+   "bytes": 244327392
+  },
+  {
+   "path": "BUILD.json",
+   "sha256": "8bd3602736a8bb2aaec8e89c8553d3878e743c4a8108a710428ed0fc08657175",
+   "bytes": 162
+  },
+  {
+   "path": "SYSTEM-LIBS.txt",
+   "sha256": "438bf959ad70b9f3f914e561399772e5dfdd007bbbc1c7d3cefa255cf016bda4",
+   "bytes": 87
+  },
+  {
+   "path": "libcublas.so.13",
+   "sha256": "25cde432108543626df85d887c730bf2cab96803ca16f9654e4abc8d2b45833e",
+   "bytes": 54177976
+  },
+  {
+   "path": "libcublasLt.so.13",
+   "sha256": "1489aeb75d55ee55782798343ac66f57771d561cc1fe1e0491568deefa0e6515",
+   "bytes": 541607888
+  },
+  {
+   "path": "libcudart.so.13",
+   "sha256": "96c42e418cec19054186b9429c321603cc190bf26a18104e19408117a2a817b0",
+   "bytes": 704288
+  },
+  {
+   "path": "strata-split-2-sm120",
+   "sha256": "e736fb1f045db136c7169065f7a4f09507e7976f391a9fc43b40b0a29da14498",
+   "bytes": 69432256
+  },
+  {
+   "path": "strata-split-2-sm86",
+   "sha256": "50363924b2dad5f13f6205edb07fd66933eb27b8d3985e2e9e5b7233db78ccb8",
+   "bytes": 63914072
+  },
+  {
+   "path": "strata-vision",
+   "sha256": "734cbb55f6bd9123491f29f2c9908cde5f1d59b28818bfbc71411821a1b47fdc",
+   "bytes": 1231968
+  },
+  {
+   "path": "licenses/nvidia-cuda-runtime.txt",
+   "sha256": "119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e",
+   "bytes": 137241
+  },
+  {
+   "path": "licenses/strata-static-components.txt",
+   "sha256": "f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107",
+   "bytes": 4867
+  }
+ ],
+ "signature": {
+  "alg": "ed25519",
+  "key_id": "5d1bc23abbeffd0d",
+  "value": "BptYuYGKHiWhkb7WwnK5bRe1uWg/j1aVjhaUekDHMl+XZverraQ14ligBSJQxaRZ85zVkvBruvoinaFPBvfVBQ=="
+ },
+ "variant": "cuda13"
+}
