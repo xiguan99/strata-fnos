@@ -40,8 +40,21 @@ if [ -n "$EXISTING_ID" ]; then
   curl -sS -X DELETE -H "Authorization: token $GITHUB_TOKEN" "https://api.github.com/repos/$REPO/releases/$EXISTING_ID" >/dev/null 2>&1 || true
 fi
 
+NOTES_FILE="$ROOT/发布记录/v${CUR_VERSION}.md"
+if [ -z "${NOTES:-}" ] && [ -f "$NOTES_FILE" ]; then
+  # 只取「## 本版变更」小节正文，遇到下一个 ## 标题即停；验收状态等对内内容永不进 Release
+  NOTES="$(awk '/^## 本版变更/{f=1;next} /^## /{if(f)exit} f && !/^[[:space:]]*$/ {print}' "$NOTES_FILE")"
+  [ -n "$NOTES" ] && NOTES="$(printf '## 本版变更\n\n%s' "$NOTES")"
+fi
 NOTES_DEFAULT="## ${APPNAME}-fnos $CUR_VERSION"$'\n\n'"上游版本 $(echo "$CUR_VERSION" | cut -d. -f1-3)，fnOS 原生打包。"
-BODY_JSON="$(python3 -c "import json,sys; print(json.dumps(sys.argv[1]))" "${NOTES:-$NOTES_DEFAULT}")"
+NOTES_TEXT="${NOTES:-$NOTES_DEFAULT}"
+# 发布说明只允许对公开用户有用的内容；本机路径/内网地址/对内验收字样一律拦截
+if printf '%s\n' "$NOTES_TEXT" | grep -Eq '/vol1/|/home/|192\.168\.|127\.0\.0\.1|本机'; then
+  echo "✗ 发布说明含本机路径或对内信息，拒绝发布："
+  printf '%s\n' "$NOTES_TEXT" | grep -nE '/vol1/|/home/|192\.168\.|127\.0\.0\.1|本机'
+  exit 1
+fi
+BODY_JSON="$(python3 -c "import json,sys; print(json.dumps(sys.argv[1]))" "$NOTES_TEXT")"
 RELEASE_JSON="$(curl -sS -X POST -H "Authorization: token $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" "https://api.github.com/repos/$REPO/releases" -d "{\"tag_name\":\"$TAG\",\"name\":\"$RELEASE_TITLE\",\"body\":$BODY_JSON,\"draft\":false,\"prerelease\":false}")"
 RELEASE_ID="$(echo "$RELEASE_JSON" | grep -m1 '"id"' | grep -oE '[0-9]+')"
 [ -n "$RELEASE_ID" ] || { echo "✗ 创建 Release 失败: $RELEASE_JSON"; exit 1; }
