@@ -1,6 +1,6 @@
 # strata-fnos
 
-[Strata](https://github.com/Niko1221/Strata)（v0.2.6，MIT）的 fnOS 原生打包版。Strata 是一个本地大模型对话工作台：接入 GGUF 模型后可在设备 GPU 上直接对话、看图，不依赖云端 API。
+[Strata](https://github.com/Niko1221/Strata)（v0.2.40，MIT）的 fnOS 原生打包版。Strata 是一个本地大模型对话工作台：接入 GGUF 模型后可在设备 GPU 上直接对话、看图，不依赖云端 API。
 
 本包把 Strata 官方 AppImage 解包后的全部运行时（node、host、control、harness、CUDA 引擎）一起装进 fpk，**零宿主机依赖**——不需要预装 node、Python 或 CUDA 运行时，装上就能跑。装完后浏览器访问 `http://<NAS 地址>:8791/` 即可，桌面图标同样直达。
 
@@ -16,7 +16,7 @@
 ## 系统要求
 
 - **系统**：fnOS x86_64。
-- **显卡**：需要 NVIDIA 显卡与 **NVIDIA 驱动 ≥ 580.65**。v0.2.29.1 起随包引擎换成 CUDA 13 构建（classic `0.1.73-cuda13`、qwen4 shape `0.1.77-cuda13`），驱动低于 580.65 时引擎起不来；v0.2.28.1 及更早的包仍是 CUDA 12 引擎（`0.1.69/0.1.74-cuda12`），兼容更老的驱动。CUDA 运行时、node、Python 均已随包分发，无需另行安装。
+- **显卡**：需要 NVIDIA 显卡与 **NVIDIA 驱动 ≥ 580.65**。v0.2.29.1 起随包引擎换成 CUDA 13 构建（本版 classic 引擎 `0.1.91-cuda13`），驱动低于 580.65 时引擎起不来；v0.2.28.1 及更早的包仍是 CUDA 12 引擎（`0.1.69/0.1.74-cuda12`），兼容更老的驱动。CUDA 运行时、node、Python 均已随包分发，无需另行安装。
 - **显存**：取决于所选模型的量化级别与上下文长度，加载页面会给出当前配置的占用提示；拿不准时先选较小量化或较短上下文。
 - **磁盘**：留出约模型体积 2 倍的空闲空间——准备阶段会在数据目录下产出 `packs` 等中间文件。
 
@@ -102,7 +102,7 @@ chmod 600 "<数据根>/.strata/data/agent/home/.credentials.yaml"
 ## 构建
 
 ```sh
-scripts/build.sh
+STRATA_ALLOW_REBUILD=1 STRATA_VARIANT=classic bash scripts/build-lan.sh
 ```
 
 产物在 `dist/strata_v<版本>_x86.fpk`。构建脚本会打包 `fnpack/` 下的应用树、注入版本号，并做一次隐私检查（构建机路径与自产文件不得进包）。
@@ -113,6 +113,7 @@ scripts/build.sh
 
 ## 版本
 
+- **0.2.40.1**：对齐上游 v0.2.40（host/app 0.2.40、control 0.1.92、随包 classic 主引擎 0.1.91-cuda13；q4_lite 自上游 0.2.34 起已并入主引擎，不再单独打包）。上游本版为 DeepSeek-V4.1-Flash-1214 的 Hugging Face 5 分片（IQ1_S/IQ1_M/IQ2_XXS）下载与 setup 修复，引擎 0.1.91 未变。dsv41 / glimmer / nemochonk 等 shape 引擎不随 fpk，需按需下载到数据目录供程序识别。本机已组装生产引擎并安装验证。
 - **0.2.37.1**：对齐上游 v0.2.37（host/app 0.2.37、control 0.1.89、随包主引擎仍 0.1.84-cuda13、q4_lite 0.1.89-cuda13、nemochonk 0.1.88-cuda13）。上游本版内容：Qwen4 引擎 0.1.89（340 PR / 178 contributors）；`CpuMoeMissPool` 跨 CPU 并发处理显存溢出的专家；零环境变量开箱优化；DFlash2 默认开启；23 量化 × PLE 矩阵；128K–1M 上下文并发验证；RTX 2080 Ti 读图/写作速度提升（4K/16K 读 +28.1%/+24.3%，Plain Writing +20.4%）。本机已安装 0.2.37.1 并真浏览器对话验收（Swift 1.5 IQ3_S，两张 2080 Ti，约 60 tok/s）。
 - **0.2.29.1**：对齐上游 v0.2.29（host 0.2.29、control 0.1.77、Linux CUDA 引擎 0.1.73；qwen4 变体另随包 q4_lite shape 引擎 0.1.77）。**随包引擎全部换成 CUDA 13 构建，要求 NVIDIA 驱动 ≥ 580.65**；v0.2.28.1 及更早仍是 CUDA 12 引擎，老驱动机器请留用旧包。上游本版内容：Qwen 更新 Qwen4-35B-A3B 的 MTP 草稿层（回答不变，已有模型下次启动自动补下）；新增可选 DFlash2 草稿；GSQ-RCO 构建（IQ2_S/IQ3_XXS/IQ3_S）可在应用内直接选；NVIDIA 卡上 Compact/Balanced/Ultra 可在应用内读图；修复思考结束后紧跟代码块导致的空回答。本机已用两张 2080 Ti 实测：classic 加载 Swift-IQ3_S 回复 77.5 tok/s，qwen4 加载 UD-IQ4_XS（就地读 `/vol2` 模型文件）回复 84.8 tok/s。
 - **0.2.16.2**：对齐上游 v0.2.16（host 0.2.16、control 0.1.62、CUDA 引擎 0.1.62——Control 与引擎自本版起同号），局域网放行变体。上游这一版引擎的矩阵核换成 Strata 自研代码（不再依赖 ggml/llama.cpp），官方各卡十轮测试与 0.2.15 逐字一致；2080 Ti 这类老卡在 26,000 token 长提示词上明显提速（相对 0.1.58 的速度比 0.885→1.088）；Linux 上引擎启动前先释放被旧文件副本占住的内存，大模型加载被 systemd-oomd 杀掉的情况显著减少；聊天界面会显示模型当前动作，工具调用失败不再中断本轮。安装后首次加载模型会把随包引擎搬入引擎库，属正常行为。

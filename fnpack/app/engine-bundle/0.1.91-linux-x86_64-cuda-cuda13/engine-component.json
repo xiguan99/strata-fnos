@@ -1,0 +1,75 @@
+{
+ "schema_version": 2,
+ "id": "strata-engine",
+ "name": "strata-engine",
+ "version": "0.1.91",
+ "platform": "linux-x86_64",
+ "backend": "cuda",
+ "archs": [
+  "sm_75",
+  "sm_80",
+  "sm_86",
+  "sm_89",
+  "sm_90",
+  "sm_120",
+  "compute_120"
+ ],
+ "min_driver": {
+  "nvidia": "580.65"
+ },
+ "build_id": "release-0.1.91-cuda13-13.0",
+ "entrypoint": "strata",
+ "files": [
+  {
+   "path": "strata",
+   "sha256": "f7f0af0e835e4c55d422aeca657faaaf4d3b6f32e0bfd9e7cdc2e97e1593e742",
+   "bytes": 431592320
+  },
+  {
+   "path": "BUILD.json",
+   "sha256": "c88fe705e08158c2a9994afc82affd817d2941d34ae2916d9af03e8ff78617fc",
+   "bytes": 188
+  },
+  {
+   "path": "SYSTEM-LIBS.txt",
+   "sha256": "438bf959ad70b9f3f914e561399772e5dfdd007bbbc1c7d3cefa255cf016bda4",
+   "bytes": 87
+  },
+  {
+   "path": "libcublas.so.13",
+   "sha256": "25cde432108543626df85d887c730bf2cab96803ca16f9654e4abc8d2b45833e",
+   "bytes": 54177976
+  },
+  {
+   "path": "libcublasLt.so.13",
+   "sha256": "1489aeb75d55ee55782798343ac66f57771d561cc1fe1e0491568deefa0e6515",
+   "bytes": 541607888
+  },
+  {
+   "path": "libcudart.so.13",
+   "sha256": "96c42e418cec19054186b9429c321603cc190bf26a18104e19408117a2a817b0",
+   "bytes": 704288
+  },
+  {
+   "path": "strata-vision",
+   "sha256": "f2b7f503c578f4cce4e4e2932eaeca4ded8336c8a68e19173f86eada001e569b",
+   "bytes": 1494112
+  },
+  {
+   "path": "licenses/nvidia-cuda-runtime.txt",
+   "sha256": "119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e",
+   "bytes": 137241
+  },
+  {
+   "path": "licenses/strata-static-components.txt",
+   "sha256": "f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107",
+   "bytes": 4867
+  }
+ ],
+ "signature": {
+  "alg": "ed25519",
+  "key_id": "5d1bc23abbeffd0d",
+  "value": "CXZVz1GARaKsnR0H3gSSPzPbC0EMVpaLesiK+fReoyxhQsewQZAvWNsluZlAyBhpbbrMZaAkInErOWVpnA2OAQ=="
+ },
+ "variant": "cuda13"
+}
