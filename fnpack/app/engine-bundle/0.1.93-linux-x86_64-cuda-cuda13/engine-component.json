@@ -2,7 +2,7 @@
  "schema_version": 2,
  "id": "strata-engine",
  "name": "strata-engine",
- "version": "0.1.91",
+ "version": "0.1.93",
  "platform": "linux-x86_64",
  "backend": "cuda",
  "archs": [
@@ -17,17 +17,17 @@
  "min_driver": {
   "nvidia": "580.65"
  },
- "build_id": "release-0.1.91-cuda13-13.0",
+ "build_id": "release-0.1.93-cuda13-13.0",
  "entrypoint": "strata",
  "files": [
   {
    "path": "strata",
-   "sha256": "f7f0af0e835e4c55d422aeca657faaaf4d3b6f32e0bfd9e7cdc2e97e1593e742",
-   "bytes": 431592320
+   "sha256": "11b999dcb5bcf97e38aa62ceb91072a4f3214e42a101d41a1457be758fca7870",
+   "bytes": 431608944
   },
   {
    "path": "BUILD.json",
-   "sha256": "c88fe705e08158c2a9994afc82affd817d2941d34ae2916d9af03e8ff78617fc",
+   "sha256": "2521dcec027095dc6bff6d5636e132d1a47b36444e46374bc586bd618bb2a161",
    "bytes": 188
   },
   {
@@ -52,8 +52,8 @@
   },
   {
    "path": "strata-vision",
-   "sha256": "f2b7f503c578f4cce4e4e2932eaeca4ded8336c8a68e19173f86eada001e569b",
-   "bytes": 1494112
+   "sha256": "2e185631b751e7e0969d911d3b3bbd503527b486be821b3819c60d43caad4234",
+   "bytes": 1498264
   },
   {
    "path": "licenses/nvidia-cuda-runtime.txt",
@@ -69,7 +69,7 @@
  "signature": {
   "alg": "ed25519",
   "key_id": "5d1bc23abbeffd0d",
-  "value": "CXZVz1GARaKsnR0H3gSSPzPbC0EMVpaLesiK+fReoyxhQsewQZAvWNsluZlAyBhpbbrMZaAkInErOWVpnA2OAQ=="
+  "value": "w68MofZgLT6pYqw9HRODo0oScTOvPV4K8fM6yuPct/dY8h+q19pleBkIZsmMNMogI/4x8kbFKKHPgDq7FEIDDg=="
  },
  "variant": "cuda13"
 }
